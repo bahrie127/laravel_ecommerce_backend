@@ -18,3 +18,5 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+/public/unduh/*.apk
+/ecommerce_test
