@@ -20,3 +20,5 @@ yarn-error.log
 /.vscode
 /public/unduh/*.apk
 /ecommerce_test
+/public/toko
+/public/penjual

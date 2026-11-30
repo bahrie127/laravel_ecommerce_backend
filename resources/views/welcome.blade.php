@@ -1,19 +1,3 @@
-@php
-    $apps = [
-        [
-            'file' => 'unduh/pasarlive-pembeli.apk',
-            'name' => 'Pasar Live — app pembeli',
-            'desc' => 'Jelajahi toko, masukkan ke keranjang, pilih ongkir kurir, bayar virtual account, lalu lacak paket.',
-            'accounts' => ['andi@pasarlive.test', 'sinta@pasarlive.test', 'rizky@pasarlive.test', 'dewi@pasarlive.test'],
-        ],
-        [
-            'file' => 'unduh/pasarlive-penjual.apk',
-            'name' => 'Pasar Live Penjual — app toko',
-            'desc' => 'Ringkasan penjualan, kelola produk dan kategori, proses pesanan masuk, dan isi nomor resi.',
-            'accounts' => ['batiklestari@pasarlive.test', 'gadgetnusantara@pasarlive.test', 'dapurrumah@pasarlive.test', 'kopikintamani@pasarlive.test'],
-        ],
-    ];
-@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -35,6 +19,8 @@
         .card h2 { font-size:19px; margin:0 0 6px; }
         .card p { color:var(--muted); margin:0 0 16px; font-size:15px; }
         .btn { display:inline-block; background:var(--brand); color:var(--brand-ink); text-decoration:none; font-weight:600; padding:11px 18px; border-radius:10px; }
+        .actions { display:flex; flex-wrap:wrap; gap:8px; }
+        .btn-ghost { background:transparent; color:var(--brand); box-shadow:inset 0 0 0 1.5px var(--brand); }
         .btn[aria-disabled="true"] { opacity:.5; pointer-events:none; }
         .acc { margin:16px 0 0; padding:12px 14px; background:var(--bg); border-radius:10px; font-size:14px; }
         .acc b { display:block; margin-bottom:4px; }
@@ -49,17 +35,25 @@
 <div class="wrap">
     <span class="badge">Demo Android</span>
     <h1>Pasar Live — Marketplace Multi-Toko</h1>
-    <p class="lead">Dua aplikasi: pembeli belanja dari banyak toko dalam satu app, penjual mengelola produk dan pesanannya sendiri. Pasang keduanya untuk mencoba alur dari pesan sampai paket dikirim.</p>
+    <p class="lead">Dua aplikasi: pembeli belanja dari banyak toko dalam satu app, penjual mengelola produk dan pesanannya sendiri. Coba langsung di browser, atau pasang APK di HP Android untuk mencoba alur dari pesan sampai paket dikirim.</p>
 
     <div class="grid">
-        @foreach ($apps as $app)
-            @php $ready = file_exists(public_path($app['file'])); @endphp
+        @foreach (config('demo.apps') as $key => $app)
+            @php
+                $ready = file_exists(public_path($app['apk']));
+                $web = file_exists(public_path($app['path'].'/index.html'));
+            @endphp
             <div class="card">
                 <h2>{{ $app['name'] }}</h2>
                 <p>{{ $app['desc'] }}</p>
-                <a class="btn" href="{{ $ready ? asset($app['file']) : '#' }}" @unless ($ready) aria-disabled="true" @endunless>
-                    {{ $ready ? 'Unduh APK' : 'APK segera tersedia' }}
-                </a>
+                <div class="actions">
+                    @if ($web)
+                        <a class="btn" href="{{ url('/coba/'.$key) }}">Coba di browser</a>
+                    @endif
+                    <a class="btn {{ $web ? 'btn-ghost' : '' }}" href="{{ $ready ? asset($app['apk']) : '#' }}" @unless ($ready) aria-disabled="true" @endunless>
+                        {{ $ready ? 'Unduh APK' : 'APK segera tersedia' }}
+                    </a>
+                </div>
                 <div class="acc">
                     <b>Akun demo (sandi <code>password</code>)</b>
                     @foreach ($app['accounts'] as $email)
@@ -73,7 +67,7 @@
     <div class="card steps">
         <h2>Coba alur lengkap</h2>
         <ol>
-            <li>Di app pembeli, masuk sebagai <code>andi@pasarlive.test</code>, pilih toko, tambah produk ke keranjang.</li>
+            <li>Buka app pembeli (di browser atau APK), masuk sebagai <code>andi@pasarlive.test</code>, pilih toko, tambah produk ke keranjang.</li>
             <li>Pilih layanan kurir (ongkir dihitung otomatis), lalu pilih bank virtual account.</li>
             <li>Di halaman menunggu pembayaran, tekan tombol bayar simulasi — pesanan berubah menjadi dibayar.</li>
             <li>Di app penjual, masuk ke toko yang sama, buka pesanan, lalu isi nomor resi.</li>
